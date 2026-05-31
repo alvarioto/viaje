@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>WanderSync — Organizador de Viajes Minimalista</title>
+  <meta name="description" content="Tu itinerario, vuelos, alojamientos y mapa interactivo de viaje en un solo lugar. Minimalista y optimizado para móvil.">
+  
+  <!-- Google Fonts - Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+
+  
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="styles.css?v=5.3">
+</head>
+<body>
+
+  <!-- App Wrapper -->
+  <div class="app-container">
+    
+    <!-- Left Panel: Content -->
+    <main class="content-panel">
+      
+      <!-- Top Header -->
+      <header class="app-header">
+        <div class="header-main">
+          <div class="logo-area" id="logo-click-area" title="Volver al Inicio">
+            <img src="logo.jpg" alt="A&C Travel & Co." class="logo-brand-img">
+          </div>
+          
+          <div class="trip-header-title-container">
+            <div class="trip-header-title-wrapper">
+              <h1 id="active-trip-title" class="trip-title">--</h1>
+              <span id="header-tab-badge" class="header-tab-badge" style="display: none;">Inicio</span>
+            </div>
+            <p id="active-trip-dates" class="trip-dates">-- al --</p>
+          </div>
+          <div class="header-actions">
+            <button id="btn-home" class="btn-icon" title="Inicio / Dashboard">
+              <i class="fa-solid fa-house"></i>
+            </button>
+            <button id="btn-trips-menu" class="btn-icon" title="Mis Viajes">
+              <i class="fa-solid fa-suitcase"></i>
+            </button>
+          </div>
+        </div>
+        
+        <!-- Dropdown de Viajes (Oculto por defecto) -->
+        <div id="trips-dropdown" class="trips-dropdown hidden">
+          <div class="dropdown-header">
+            <h3>Mis Viajes</h3>
+            <button id="btn-new-trip" class="btn-text">+ Nuevo Viaje</button>
+          </div>
+          <div id="trips-list" class="trips-list">
+            <!-- Cargado dinámicamente -->
+          </div>
+        </div>
+      </header>
+
+
+      <!-- Main Tabs Content Viewports -->
+      <div class="tab-content-viewport">
+        
+        <!-- SECTION: INICIO (DASHBOARD) -->
+        <section id="section-home" class="tab-section active">
+          <div class="dashboard-welcome">
+            <h2 id="dashboard-greeting">¡Hola, viajero!</h2>
+            <p id="dashboard-trip-info">Cargando detalles de tu viaje...</p>
+          </div>
+          
+          <div class="dashboard-grid">
+            <!-- Cubo Itinerario -->
+            <div class="dashboard-cube" data-target="section-itinerary">
+              <div class="cube-icon-wrapper color-itinerary">
+                <i class="fa-solid fa-calendar-days"></i>
+              </div>
+              <div class="cube-info">
+                <h3>Itinerario</h3>
+                <p id="stat-itinerary">-- actividades</p>
+              </div>
+              <span class="cube-action"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+
+            <!-- Cubo Vuelos -->
+            <div class="dashboard-cube" data-target="section-flights">
+              <div class="cube-icon-wrapper color-flights">
+                <i class="fa-solid fa-plane"></i>
+              </div>
+              <div class="cube-info">
+                <h3>Vuelos</h3>
+                <p id="stat-flights">-- vuelos</p>
+              </div>
+              <span class="cube-action"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+
+            <!-- Cubo Alojamientos -->
+            <div class="dashboard-cube" data-target="section-accommodations">
+              <div class="cube-icon-wrapper color-accommodations">
+                <i class="fa-solid fa-hotel"></i>
+              </div>
+              <div class="cube-info">
+                <h3>Estancias</h3>
+                <p id="stat-accommodations">-- alojamientos</p>
+              </div>
+              <span class="cube-action"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+
+            <!-- Cubo Documentación -->
+            <div class="dashboard-cube" data-target="section-documents">
+              <div class="cube-icon-wrapper color-documents">
+                <i class="fa-solid fa-file-shield"></i>
+              </div>
+              <div class="cube-info">
+                <h3>Documentación</h3>
+                <p id="stat-documents">-- documentos</p>
+              </div>
+              <span class="cube-action"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+
+            <!-- Cubo Lugares -->
+            <div class="dashboard-cube" data-target="section-places">
+              <div class="cube-icon-wrapper color-places">
+                <i class="fa-solid fa-location-dot"></i>
+              </div>
+              <div class="cube-info">
+                <h3>Lugares</h3>
+                <p id="stat-places">-- guardados</p>
+              </div>
+              <span class="cube-action"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+
+            <!-- Cubo Checklist -->
+            <div class="dashboard-cube" data-target="section-checklist">
+              <div class="cube-icon-wrapper color-checklist">
+                <i class="fa-solid fa-list-check"></i>
+              </div>
+              <div class="cube-info">
+                <h3>Checklist de Sitios</h3>
+                <p id="stat-checklist">-- sitios visitados</p>
+              </div>
+              <span class="cube-action"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: ITINERARIO -->
+        <section id="section-itinerary" class="tab-section">
+          <div class="itinerary-header">
+            <div class="itinerary-header-row justify-between align-center">
+              <h3 id="current-day-label" class="current-day-heading">Calendario de Ruta</h3>
+              <button id="btn-add-activity" class="btn-primary btn-sm">
+                <i class="fa-solid fa-plus"></i> Nueva Actividad
+              </button>
+            </div>
+            <div class="itinerary-header-row search-filter-views-row">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="itinerary-search-input" placeholder="Buscar en ruta...">
+              </div>
+              <select id="itinerary-filter-type" class="filter-select">
+                <option value="all">Filtro: Todo</option>
+                <option value="sightseeing">Visitas</option>
+                <option value="food">Comida</option>
+                <option value="transport">Transporte</option>
+                <option value="lodging">Hotel</option>
+                <option value="other">Otros</option>
+              </select>
+              <div class="itinerary-view-selector-compact" id="itinerary-view-selector">
+                <button class="view-tab view-tab-compact active" data-view="calendar" title="Vista Calendario">
+                  <i class="fa-solid fa-calendar-days"></i>
+                </button>
+                <button class="view-tab view-tab-compact" data-view="full" title="Vista Completa">
+                  <i class="fa-solid fa-list-ul"></i>
+                </button>
+                <button class="view-tab view-tab-compact" data-view="week" title="Vista por Semana">
+                  <i class="fa-solid fa-calendar-week"></i>
+                </button>
+              </div>
+            </div>
+            
+            <!-- Leyenda de Colores de Actividades -->
+            <div class="itinerary-legend-row">
+              <span class="legend-title"><i class="fa-solid fa-circle-info"></i> Leyenda:</span>
+              <div class="legend-items-container">
+                <span class="legend-item"><span class="legend-color-dot sightseeing"></span>Visitas</span>
+                <span class="legend-item"><span class="legend-color-dot food"></span>Comidas</span>
+                <span class="legend-item"><span class="legend-color-dot transport"></span>Transporte</span>
+                <span class="legend-item"><span class="legend-color-dot lodging"></span>Hotel</span>
+                <span class="legend-item"><span class="legend-color-dot other"></span>Otros</span>
+              </div>
+            </div>
+          </div>
+          
+          <div id="itinerary-weeks-container" class="itinerary-weeks-container hidden">
+            <!-- Cargado dinámicamente -->
+          </div>
+
+          <div id="itinerary-timeline" class="itinerary-timeline">
+            <!-- Timeline items generados dinámicamente -->
+          </div>
+        </section>
+
+        <!-- SECTION: VUELOS -->
+        <section id="section-flights" class="tab-section">
+          <div class="section-header">
+            <h3>Mis Vuelos</h3>
+            <button id="btn-add-flight" class="btn-primary">
+              <i class="fa-solid fa-plus"></i> Añadir Vuelo
+            </button>
+          </div>
+          <div id="flights-list" class="cards-list">
+            <!-- Tarjetas de vuelos generadas dinámicamente -->
+          </div>
+        </section>
+
+        <!-- SECTION: ALOJAMIENTO -->
+        <section id="section-accommodations" class="tab-section">
+          <div class="section-header">
+            <h3>Alojamientos</h3>
+            <button id="btn-add-accommodation" class="btn-primary">
+              <i class="fa-solid fa-plus"></i> Añadir Alojamiento
+            </button>
+          </div>
+          <div id="accommodations-list" class="cards-list">
+            <!-- Tarjetas de alojamiento generadas dinámicamente -->
+          </div>
+        </section>
+
+        <!-- SECTION: LUGARES (BUCKET LIST) -->
+        <section id="section-places" class="tab-section">
+          <div class="section-header">
+            <h3>Lugares que visitar</h3>
+            <button id="btn-add-place" class="btn-primary">
+              <i class="fa-solid fa-plus"></i> Añadir Lugar
+            </button>
+          </div>
+          <div class="search-filter-bar">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="places-search-input" placeholder="Buscar lugar guardado...">
+            </div>
+            <select id="places-filter-category" class="filter-select">
+              <option value="all">Todas las categorías</option>
+              <option value="Actividad">Actividades</option>
+              <option value="Monumento">Monumentos</option>
+              <option value="Comida">Comidas/Restaurantes</option>
+              <option value="Naturaleza">Naturaleza/Parques</option>
+              <option value="Compras">Compras</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+          
+          <!-- Leyenda de Colores de Categorías -->
+          <div class="places-legend-row">
+            <span class="legend-title"><i class="fa-solid fa-circle-info"></i> Leyenda:</span>
+            <div class="legend-items-container">
+              <span class="legend-item"><span class="legend-color-dot sightseeing"></span>Actividad</span>
+              <span class="legend-item"><span class="legend-color-dot monumento"></span>Monumento</span>
+              <span class="legend-item"><span class="legend-color-dot comida"></span>Comida</span>
+              <span class="legend-item"><span class="legend-color-dot naturaleza"></span>Naturaleza</span>
+              <span class="legend-item"><span class="legend-color-dot compras"></span>Compras</span>
+              <span class="legend-item"><span class="legend-color-dot other"></span>Otros</span>
+            </div>
+          </div>
+          
+          <div id="places-list" class="cards-list grid-layout">
+            <!-- Tarjetas de lugares generadas dinámicamente -->
+          </div>
+        </section>
+
+        <!-- SECTION: DOCUMENTOS -->
+        <section id="section-documents" class="tab-section">
+          <div class="section-header">
+            <h3>Documentación</h3>
+            <button id="btn-add-document" class="btn-primary">
+              <i class="fa-solid fa-plus"></i> Añadir Documento
+            </button>
+          </div>
+          <div id="documents-list" class="cards-list">
+            <!-- Tarjetas de documentos generadas dinámicamente -->
+          </div>
+        </section>
+
+        <!-- SECTION: CHECKLIST -->
+        <section id="section-checklist" class="tab-section">
+          <div class="section-header">
+            <h3>Checklist de Viaje</h3>
+            <button id="btn-add-checklist-item" class="btn-primary">
+              <i class="fa-solid fa-plus"></i> Añadir Sitio
+            </button>
+          </div>
+          
+          <div class="checklist-summary-bar">
+            <span id="checklist-progress-text">Completado: 0 de 0 sitios</span>
+            <div class="progress-bar-container">
+              <div id="checklist-progress-bar" class="progress-bar-fill"></div>
+            </div>
+          </div>
+          
+          <div class="checklist-groups">
+            <!-- Grupo 1: Sitios y Monumentos (Steel Blue) -->
+            <div class="checklist-group-card border-sightseeing">
+              <div class="group-header">
+                <i class="fa-solid fa-landmark text-sightseeing"></i>
+                <h4>Sitios y Monumentos</h4>
+              </div>
+              <div id="checklist-group-sightseeing" class="checklist-items-list">
+                <!-- Generado dinámicamente -->
+              </div>
+            </div>
+            
+            <!-- Grupo 2: Restaurantes y Comida (Gold/Peach) -->
+            <div class="checklist-group-card border-food">
+              <div class="group-header">
+                <i class="fa-solid fa-utensils text-food"></i>
+                <h4>Restaurantes y Comida</h4>
+              </div>
+              <div id="checklist-group-food" class="checklist-items-list">
+                <!-- Generado dinámicamente -->
+              </div>
+            </div>
+            
+            <!-- Grupo 3: Tiendas y Compras (Emerald/Sage) -->
+            <div class="checklist-group-card border-shopping">
+              <div class="group-header">
+                <i class="fa-solid fa-bag-shopping text-shopping"></i>
+                <h4>Tiendas y Compras</h4>
+              </div>
+              <div id="checklist-group-shopping" class="checklist-items-list">
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Panel Resizer Handle -->
+    <div id="panel-resizer" class="panel-resizer"></div>
+
+    <!-- Right Panel: Map Container -->
+    <aside id="map-panel" class="map-panel">
+      <!-- Iframe para Google Maps (Sin Key) -->
+      <iframe id="google-map-iframe" class="map-instance" frameborder="0" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+      <!-- Canvas para Google Maps JS API (Con Key) -->
+      <div id="google-map" class="map-instance hidden"></div>
+      
+      <!-- Panel de estado del mapa / Google Maps Info -->
+      <div id="map-status" class="map-status-overlay">
+        <span class="map-badge" id="map-engine-badge">Mapas: Google Maps (Libre)</span>
+      </div>
+    </aside>
+
+    <!-- Mobile Navigation Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="section-home">
+        <i class="fa-solid fa-house"></i>
+        <span>Inicio</span>
+      </button>
+      <button class="nav-item" data-target="section-itinerary">
+        <i class="fa-solid fa-calendar-day"></i>
+        <span>Ruta</span>
+      </button>
+      <button class="nav-item" data-target="section-flights">
+        <i class="fa-solid fa-plane"></i>
+        <span>Vuelos</span>
+      </button>
+      <button class="nav-item" data-target="section-documents">
+        <i class="fa-solid fa-file-shield"></i>
+        <span>Docu</span>
+      </button>
+      <button class="nav-item" data-target="section-places">
+        <i class="fa-solid fa-location-dot"></i>
+        <span>Lugares</span>
+      </button>
+      <button class="nav-item" data-target="section-checklist">
+        <i class="fa-solid fa-list-check"></i>
+        <span>Checklist</span>
+      </button>
+    </nav>
+
+    <!-- Mobile Map Toggle Floating Button -->
+    <button id="btn-mobile-map-toggle" class="btn-mobile-map-toggle">
+      <i class="fa-solid fa-map"></i> Ver Mapa
+    </button>
+
+  </div>
+
+  <!-- MODAL: AJUSTES & GOOGLE MAPS API KEY -->
+  <div id="modal-settings" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Ajustes de Mapa</h2>
+        <button class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-info-text">
+          Por defecto, usamos **Google Maps (Modo Libre)** sin coste. Si deseas usar **Google Maps (Modo Avanzado)** con tu propia cuenta para autocompletado y sincronización:
+        </p>
+        <div class="form-group">
+          <label for="google-maps-api-key">Google Maps API Key</label>
+          <input type="password" id="google-maps-api-key" placeholder="Pega tu API Key de Google Cloud..." class="form-input">
+          <p class="input-tip">Tu API Key se almacena localmente y de forma segura en este navegador.</p>
+        </div>
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 12px 0;">
+        <p class="modal-info-text">
+          Para que el **Asistente de IA (Chatbot)** pueda procesar peticiones en lenguaje natural libre (ej: 'añade un vuelo de Madrid a Tokio'), introduce tu **Gemini API Key**:
+        </p>
+        <div class="form-group">
+          <label for="gemini-api-key">Google Gemini API Key</label>
+          <input type="password" id="gemini-api-key" placeholder="Pega tu API Key de Gemini..." class="form-input">
+          <p class="input-tip">Consigue una clave gratis buscando "Google AI Studio API Key" en internet.</p>
+        </div>
+        <div class="settings-actions">
+          <button id="btn-save-settings" class="btn-primary w-100">Guardar Ajustes</button>
+          <button id="btn-remove-key" class="btn-danger w-100 hidden">Eliminar Claves Guardadas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FORMULARIO: CREAR/EDITAR VIAJE -->
+  <div id="modal-trip-form" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="trip-modal-title">Nuevo Viaje</h2>
+        <button class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="trip-form" class="modal-body">
+        <input type="hidden" id="trip-form-id">
+        <div class="form-group">
+          <label for="trip-title-input">Nombre del viaje</label>
+          <input type="text" id="trip-title-input" required placeholder="Ej: Verano en Italia" class="form-input">
+        </div>
+        <div class="form-group">
+          <label for="trip-dest-input">Destino</label>
+          <input type="text" id="trip-dest-input" required placeholder="Ej: Roma, Florencia, Venecia" class="form-input">
+        </div>
+        <div class="form-row">
+          <div class="form-group col">
+            <label for="trip-start-input">Fecha inicio</label>
+            <input type="date" id="trip-start-input" required class="form-input">
+          </div>
+          <div class="form-group col">
+            <label for="trip-end-input">Fecha fin</label>
+            <input type="date" id="trip-end-input" required class="form-input">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary btn-cancel">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar Viaje</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL FORMULARIO: CREAR/EDITAR ACTIVIDAD (ITINERARIO) -->
+  <div id="modal-activity-form" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="activity-modal-title">Añadir Actividad</h2>
+        <button class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="activity-form" class="modal-body">
+        <input type="hidden" id="activity-form-id">
+        <div class="form-row">
+          <div class="form-group col-4">
+            <label for="act-time-input">Hora</label>
+            <input type="time" id="act-time-input" required class="form-input">
+          </div>
+          <div class="form-group col-8">
+            <label for="act-type-input">Tipo</label>
+            <select id="act-type-input" class="form-input">
+              <option value="sightseeing">Visita / Atracción</option>
+              <option value="food">Comida / Restaurante</option>
+              <option value="transport">Transporte / Traslado</option>
+              <option value="lodging">Alojamiento (Check-in/out)</option>
+              <option value="other">Otro</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="act-title-input">Título de la actividad</label>
+          <input type="text" id="act-title-input" required placeholder="Ej: Visita al Coliseo" class="form-input">
+        </div>
+        <div class="form-group">
+          <label for="act-location-input">Ubicación (Nombre del lugar)</label>
+          <input type="text" id="act-location-input" required placeholder="Ej: Coliseo, Roma" class="form-input">
+        </div>
+        <div class="form-row">
+          <div class="form-group col">
+            <label for="act-lat-input">Latitud (Opcional)</label>
+            <input type="number" step="any" id="act-lat-input" placeholder="Ej: 41.8902" class="form-input">
+          </div>
+          <div class="form-group col">
+            <label for="act-lng-input">Longitud (Opcional)</label>
+            <input type="number" step="any" id="act-lng-input" placeholder="Ej: 12.4922" class="form-input">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="act-desc-input">Notas o Detalles</label>
+          <textarea id="act-desc-input" rows="3" placeholder="Detalles de entradas, qué ver, indicaciones..." class="form-input"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-danger btn-delete-item hidden">Eliminar</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn-secondary btn-cancel">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL FORMULARIO: CREAR/EDITAR VUELO -->
+  <div id="modal-flight-form" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="flight-modal-title">Añadir Vuelo</h2>
+        <button class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="flight-form" class="modal-body">
+        <input type="hidden" id="flight-form-id">
+        <div class="form-row">
+          <div class="form-group col">
+            <label for="flight-airline-input">Aerolínea</label>
+            <input type="text" id="flight-airline-input" required placeholder="Ej: Iberia" class="form-input">
+          </div>
+          <div class="form-group col">
+            <label for="flight-number-input">Nº Vuelo</label>
+            <input type="text" id="flight-number-input" required placeholder="Ej: IB3240" class="form-input">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col">
+            <label for="flight-dep-input">Origen (Aeropuerto)</label>
+            <input type="text" id="flight-dep-input" required placeholder="Ej: MAD (Madrid)" class="form-input">
+          </div>
+          <div class="form-group col">
+            <label for="flight-arr-input">Destino (Aeropuerto)</label>
+            <input type="text" id="flight-arr-input" required placeholder="Ej: FCO (Roma)" class="form-input">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col">
+            <label for="flight-dep-time-input">Fecha y Hora Salida</label>
+            <input type="datetime-local" id="flight-dep-time-input" required class="form-input">
+          </div>
+          <div class="form-group col">
+            <label for="flight-arr-time-input">Fecha y Hora Llegada</label>
+            <input type="datetime-local" id="flight-arr-time-input" required class="form-input">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-8">
+            <label for="flight-ref-input">Cód. Reserva</label>
+            <input type="text" id="flight-ref-input" placeholder="Ej: ABC123" class="form-input">
+          </div>
+          <div class="form-group col-4">
+            <label for="flight-lat-input">Lat. Destino (Opcional)</label>
+            <input type="number" step="any" id="flight-lat-input" placeholder="Latitud" class="form-input">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="flight-notes-input">Notas</label>
+          <textarea id="flight-notes-input" rows="2" placeholder="Terminal, equipaje permitido..." class="form-input"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-danger btn-delete-item hidden">Eliminar</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn-secondary btn-cancel">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar Vuelo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL FORMULARIO: CREAR/EDITAR ALOJAMIENTO -->
+  <div id="modal-accommodation-form" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="accommodation-modal-title">Añadir Alojamiento</h2>
+        <button class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="accommodation-form" class="modal-body">
+        <input type="hidden" id="accommodation-form-id">
+        <div class="form-group">
+          <label for="acc-name-input">Nombre del Alojamiento</label>
+          <input type="text" id="acc-name-input" required placeholder="Ej: Hotel Central Roma" class="form-input">
+        </div>
+        <div class="form-group">
+          <label for="acc-address-input">Dirección</label>
+          <input type="text" id="acc-address-input" required placeholder="Ej: Via Nazionale 12, Roma" class="form-input">
+        </div>
+        <div class="form-row">
+          <div class="form-group col">
+            <label for="acc-in-input">Fecha Entrada (Check-in)</label>
+            <input type="date" id="acc-in-input" required class="form-input">
+          </div>
+          <div class="form-group col">
+            <label for="acc-out-input">Fecha Salida (Check-out)</label>
+            <input type="date" id="acc-out-input" required class="form-input">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="acc-ref-input">Reserva Ref.</label>
+            <input type="text" id="acc-ref-input" placeholder="Ej: CONF-987" class="form-input">
+          </div>
+          <div class="form-group col-3">
+            <label for="acc-lat-input">Lat. (Opcional)</label>
+            <input type="number" step="any" id="acc-lat-input" placeholder="Latitud" class="form-input">
+          </div>
+          <div class="form-group col-3">
+            <label for="acc-lng-input">Lng. (Opcional)</label>
+            <input type="number" step="any" id="acc-lng-input" placeholder="Longitud" class="form-input">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="acc-notes-input">Notas / Indicaciones</label>
+          <textarea id="acc-notes-input" rows="2" placeholder="Código de puerta, horario check-in..." class="form-input"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-danger btn-delete-item hidden">Eliminar</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn-secondary btn-cancel">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar Estancia</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL FORMULARIO: CREAR/EDITAR LUGAR (BUCKET LIST) -->
+  <div id="modal-place-form" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="place-modal-title">Añadir a Lista de Deseos</h2>
+        <button class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="place-form" class="modal-body">
+        <input type="hidden" id="place-form-id">
+        <div class="form-group">
+          <label for="place-name-input">Nombre del Lugar</label>
+          <input type="text" id="place-name-input" required placeholder="Ej: Trattoria da Enzo" class="form-input">
+        </div>
+        <div class="form-row">
+          <div class="form-group col-8">
+            <label for="place-cat-input">Categoría</label>
+            <select id="place-cat-input" class="form-input">
+              <option value="Actividad">Actividad</option>
+              <option value="Monumento">Monumento / Atracción</option>
+              <option value="Comida">Comida / Café / Bar</option>
+              <option value="Naturaleza">Naturaleza / Parque</option>
+              <option value="Compras">Compras</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+          <div class="form-group col-4 d-flex align-end justify-center pb-2">
+            <label class="checkbox-container">
+              <input type="checkbox" id="place-visited-input">
+              <span class="checkbox-label">¿Visitado?</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="place-address-input">Dirección (Opcional)</label>
+          <input type="text" id="place-address-input" placeholder="Ej: Via dei Vascellari 29, Roma" class="form-input">
+        </div>
+        <div class="form-row">
+          <div class="form-group col">
+            <label for="place-lat-input">Latitud (Opcional)</label>
+            <input type="number" step="any" id="place-lat-input" placeholder="Latitud" class="form-input">
+          </div>
+          <div class="form-group col">
+            <label for="place-lng-input">Longitud (Opcional)</label>
+            <input type="number" step="any" id="place-lng-input" placeholder="Longitud" class="form-input">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="place-notes-input">Notas / Comentarios</label>
+          <textarea id="place-notes-input" rows="2" placeholder="Recomendaciones de comida, precios, horarios..." class="form-input"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-danger btn-delete-item hidden">Eliminar</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn-secondary btn-cancel">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar Lugar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- MODAL FORMULARIO: CREAR/EDITAR DOCUMENTO -->
+  <div id="modal-document-form" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="document-modal-title">Añadir Documento</h2>
+        <button class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="document-form" class="modal-body">
+        <input type="hidden" id="document-form-id">
+        <div class="form-group">
+          <label for="doc-title-input">Nombre del Documento</label>
+          <input type="text" id="doc-title-input" required placeholder="Ej: Pasaporte, Seguro Médico, JR Pass" class="form-input">
+        </div>
+        <div class="form-row">
+          <div class="form-group col">
+            <label for="doc-cat-input">Categoría</label>
+            <select id="doc-cat-input" class="form-input">
+              <option value="Identificación">Identificación (DNI, Pasaporte...)</option>
+              <option value="Reserva">Reserva / Voucher</option>
+              <option value="Seguro">Seguro de Viaje</option>
+              <option value="Ticket">Billetes / Tickets</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="form-group col">
+            <label for="doc-expiry-input">Fecha Expiración (Opcional)</label>
+            <input type="date" id="doc-expiry-input" class="form-input">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="doc-ref-input">Código de Referencia / Nº Documento</label>
+          <input type="text" id="doc-ref-input" placeholder="Ej: Nº Pasaporte, Código Póliza, Confirmación..." class="form-input">
+        </div>
+        <div class="form-group">
+          <label for="doc-url-input">Enlace / URL de interés (Opcional)</label>
+          <input type="url" id="doc-url-input" placeholder="Ej: https://mi-seguro.com/poliza" class="form-input">
+        </div>
+        <div class="form-group">
+          <label for="doc-file-input">Archivo Adjunto (PDF o Imagen, máx. 1MB)</label>
+          <input type="file" id="doc-file-input" accept=".pdf,image/*" class="form-input">
+          <span id="doc-file-info" class="input-tip hidden" style="color: var(--color-transport); font-weight: 600;"></span>
+        </div>
+        <div class="form-group">
+          <label for="doc-notes-input">Notas / Indicaciones</label>
+          <textarea id="doc-notes-input" rows="2" placeholder="Ej: Impreso en mochila, contraseña de acceso..." class="form-input"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-danger btn-delete-item hidden">Eliminar</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn-secondary btn-cancel">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar Documento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  
+  <!-- ==========================================================================
+       AI Assistant Chatbot Floating Panel
+       ========================================================================== -->
+  <!-- Botón flotante -->
+  <button id="btn-chat-toggle" class="btn-chat-toggle" title="Asistente de Viaje con IA">
+    <i class="fa-solid fa-wand-magic-sparkles"></i>
+  </button>
+
+  <!-- Panel de Chat -->
+  <div id="chat-panel" class="chat-panel hidden">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <i class="fa-solid fa-wand-magic-sparkles chat-header-icon"></i>
+        <div>
+          <h3>Asistente WanderSync</h3>
+          <span class="chat-status">En línea — Pregúntame lo que sea</span>
+        </div>
+      </div>
+      <button id="btn-chat-close" class="btn-chat-close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    
+    <div id="chat-messages" class="chat-messages">
+      <!-- Mensajes cargados dinámicamente -->
+    </div>
+    
+    <form id="chat-form" class="chat-footer">
+      <input type="text" id="chat-input" placeholder="Dime: 'Añadir cena a las 20:00'..." required autocomplete="off">
+      <button type="submit" id="btn-chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+    </form>
+  </div>
+
+  <!-- Script Core Files -->
+  <script src="mockData.js"></script>
+  <script src="map.js"></script>
+  <script src="app.js?v=5.3"></script>
+  <script src="chatbot.js?v=5.3"></script>
+</body>
+</html>
